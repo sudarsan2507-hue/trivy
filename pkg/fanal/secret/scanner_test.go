@@ -936,6 +936,50 @@ func TestSecretScanner(t *testing.T) {
 		},
 		Offset: 18,
 	}
+	wantFindingGitLabPAT := types.SecretFinding{
+		RuleID:    "gitlab-pat",
+		Category:  secret.CategoryGitLab,
+		Title:     "GitLab Personal Access Token",
+		Severity:  "CRITICAL",
+		StartLine: 1,
+		EndLine:   1,
+		Match:     "GITLAB_TOKEN=" + strings.Repeat("*", 26),
+		Code: types.Code{
+			Lines: []types.Line{
+				{
+					Number:      1,
+					Content:     "GITLAB_TOKEN=" + strings.Repeat("*", 26),
+					Highlighted: "GITLAB_TOKEN=" + strings.Repeat("*", 26),
+					IsCause:     true,
+					FirstCause:  true,
+					LastCause:   true,
+				},
+			},
+		},
+		Offset: 13,
+	}
+	wantFindingGitLabRoutablePAT := types.SecretFinding{
+		RuleID:    "gitlab-pat",
+		Category:  secret.CategoryGitLab,
+		Title:     "GitLab Personal Access Token",
+		Severity:  "CRITICAL",
+		StartLine: 1,
+		EndLine:   1,
+		Match:     "GITLAB_TOKEN=" + strings.Repeat("*", 59),
+		Code: types.Code{
+			Lines: []types.Line{
+				{
+					Number:      1,
+					Content:     "GITLAB_TOKEN=" + strings.Repeat("*", 59),
+					Highlighted: "GITLAB_TOKEN=" + strings.Repeat("*", 59),
+					IsCause:     true,
+					FirstCause:  true,
+					LastCause:   true,
+				},
+			},
+		},
+		Offset: 13,
+	}
 	wantFindingGrafanaQuoted := types.SecretFinding{
 		RuleID:    "grafana-api-token",
 		Category:  secret.CategoryGrafana,
@@ -2193,6 +2237,24 @@ func TestSecretScanner(t *testing.T) {
 			want: types.Secret{
 				FilePath: filepath.Join("testdata", "azure-sas-token.txt"),
 				Findings: []types.SecretFinding{wantFindingAzureSASToken},
+			},
+		},
+		{
+			name:          "find GitLab PAT",
+			configPath:    filepath.Join("testdata", "skip-test.yaml"),
+			inputFilePath: filepath.Join("testdata", "gitlab-pat.txt"),
+			want: types.Secret{
+				FilePath: filepath.Join("testdata", "gitlab-pat.txt"),
+				Findings: []types.SecretFinding{wantFindingGitLabPAT},
+			},
+		},
+		{
+			name:          "redact the whole of a routable GitLab PAT",
+			configPath:    filepath.Join("testdata", "skip-test.yaml"),
+			inputFilePath: filepath.Join("testdata", "gitlab-pat-routable.txt"),
+			want: types.Secret{
+				FilePath: filepath.Join("testdata", "gitlab-pat-routable.txt"),
+				Findings: []types.SecretFinding{wantFindingGitLabRoutablePAT},
 			},
 		},
 		{

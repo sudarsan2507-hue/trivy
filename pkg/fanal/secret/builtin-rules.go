@@ -180,11 +180,15 @@ var builtinRules = []Rule{
 		Keywords: []string{"github_pat_"},
 	},
 	{
+		// Routable tokens end in a base64url payload, ".<version>." and a
+		// 9-character base36 length and checksum. Try that shape first, so the
+		// whole token is redacted rather than only its first 20 characters.
+		// cf. https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/authn/token_field/generator/routable_token.rb
 		ID:              "gitlab-pat",
 		Category:        CategoryGitLab,
 		Title:           "GitLab Personal Access Token",
 		Severity:        "CRITICAL",
-		Regex:           MustCompileWithoutWordPrefix(`?P<secret>glpat-[0-9a-zA-Z\-\_]{20}`),
+		Regex:           MustCompileWithoutWordPrefix(`?P<secret>glpat-(?:[0-9a-zA-Z\-\_]{27,300}\.[0-9a-z]{2}\.[0-9a-z]{9}|[0-9a-zA-Z\-\_]{20})`),
 		SecretGroupName: "secret",
 		Keywords:        []string{"glpat-"},
 	},
